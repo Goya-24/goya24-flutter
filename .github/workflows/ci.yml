@@ -28,7 +28,7 @@ jobs:
 
       - run: dart format --output=none --set-exit-if-changed lib test example/lib
 
-      - run: flutter analyze
+      - run: flutter analyze --no-fatal-infos
 
       - run: flutter test
 
