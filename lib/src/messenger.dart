@@ -174,8 +174,10 @@ class _Goya24MessengerState extends State<Goya24Messenger> {
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       // The one way back: the page posts to this channel, and the loader's
       // frame on a website posts the same messages to its parent.
-      ..addJavaScriptChannel('Goya24Host', onMessageReceived: (m) => _onMessage(m.message))
-      ..setNavigationDelegate(NavigationDelegate(onNavigationRequest: _onNavigation))
+      ..addJavaScriptChannel('Goya24Host',
+          onMessageReceived: (m) => _onMessage(m.message))
+      ..setNavigationDelegate(
+          NavigationDelegate(onNavigationRequest: _onNavigation))
       ..loadRequest(widget.options.uri);
     widget.controller?._web = _web;
   }
@@ -202,7 +204,8 @@ class _Goya24MessengerState extends State<Goya24Messenger> {
   NavigationDecision _onNavigation(NavigationRequest request) {
     final target = Uri.tryParse(request.url);
     final own = widget.options.uri;
-    if (target == null || (target.host == own.host && target.scheme == own.scheme)) {
+    if (target == null ||
+        (target.host == own.host && target.scheme == own.scheme)) {
       return NavigationDecision.navigate;
     }
     widget.onOpenLink?.call(target);
@@ -231,7 +234,8 @@ class _Goya24MessengerState extends State<Goya24Messenger> {
 
   @override
   Widget build(BuildContext context) {
-    final background = widget.backgroundColor ?? Theme.of(context).colorScheme.surface;
+    final background =
+        widget.backgroundColor ?? Theme.of(context).colorScheme.surface;
     return ColoredBox(
       color: background,
       child: WebViewWidget(controller: _web),

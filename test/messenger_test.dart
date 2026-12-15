@@ -19,7 +19,8 @@ class _FakePlatform extends WebViewPlatform {
   }
 
   @override
-  PlatformWebViewWidget createPlatformWebViewWidget(PlatformWebViewWidgetCreationParams params) =>
+  PlatformWebViewWidget createPlatformWebViewWidget(
+          PlatformWebViewWidgetCreationParams params) =>
       _FakeWidget(params);
 
   @override
@@ -39,10 +40,12 @@ class _FakeController extends PlatformWebViewController {
   int reloads = 0;
 
   @override
-  Future<void> loadRequest(LoadRequestParams params) async => loaded.add(params.uri);
+  Future<void> loadRequest(LoadRequestParams params) async =>
+      loaded.add(params.uri);
 
   @override
-  Future<void> runJavaScript(String javaScript) async => scripts.add(javaScript);
+  Future<void> runJavaScript(String javaScript) async =>
+      scripts.add(javaScript);
 
   @override
   Future<void> addJavaScriptChannel(JavaScriptChannelParams params) async =>
@@ -57,15 +60,16 @@ class _FakeController extends PlatformWebViewController {
   ) async {}
 
   @override
-  Future<void> setPlatformNavigationDelegate(PlatformNavigationDelegate handler) async =>
+  Future<void> setPlatformNavigationDelegate(
+          PlatformNavigationDelegate handler) async =>
       delegate = handler as _FakeNavigationDelegate;
 
   @override
   Future<void> reload() async => reloads++;
 
   /// The page speaks.
-  void say(String message) =>
-      channels['Goya24Host']!.onMessageReceived(JavaScriptMessage(message: message));
+  void say(String message) => channels['Goya24Host']!
+      .onMessageReceived(JavaScriptMessage(message: message));
 }
 
 class _FakeNavigationDelegate extends PlatformNavigationDelegate {
@@ -74,7 +78,8 @@ class _FakeNavigationDelegate extends PlatformNavigationDelegate {
   NavigationRequestCallback? onRequest;
 
   @override
-  Future<void> setOnNavigationRequest(NavigationRequestCallback onNavigationRequest) async =>
+  Future<void> setOnNavigationRequest(
+          NavigationRequestCallback onNavigationRequest) async =>
       onRequest = onNavigationRequest;
 
   @override
@@ -87,13 +92,15 @@ class _FakeNavigationDelegate extends PlatformNavigationDelegate {
   Future<void> setOnProgress(ProgressCallback onProgress) async {}
 
   @override
-  Future<void> setOnWebResourceError(WebResourceErrorCallback onWebResourceError) async {}
+  Future<void> setOnWebResourceError(
+      WebResourceErrorCallback onWebResourceError) async {}
 
   @override
   Future<void> setOnUrlChange(UrlChangeCallback onUrlChange) async {}
 
   @override
-  Future<void> setOnHttpAuthRequest(HttpAuthRequestCallback onHttpAuthRequest) async {}
+  Future<void> setOnHttpAuthRequest(
+      HttpAuthRequestCallback onHttpAuthRequest) async {}
 
   @override
   Future<void> setOnHttpError(HttpResponseErrorCallback onHttpError) async {}
@@ -108,7 +115,8 @@ class _FakeWidget extends PlatformWebViewWidget {
 
 void main() {
   late _FakePlatform platform;
-  const options = Goya24Options(workspaceKey: 'd24_pk_oPJYZVIIFNlTucNtha4LLFdh');
+  const options =
+      Goya24Options(workspaceKey: 'd24_pk_oPJYZVIIFNlTucNtha4LLFdh');
 
   setUp(() {
     platform = _FakePlatform();
@@ -139,7 +147,8 @@ void main() {
     return platform.controllers.single;
   }
 
-  testWidgets('loads the messenger in app mode with a channel to talk back on', (tester) async {
+  testWidgets('loads the messenger in app mode with a channel to talk back on',
+      (tester) async {
     final web = await pump(tester);
 
     expect(web.loaded.single, options.uri);
@@ -177,7 +186,8 @@ void main() {
     final controller = Goya24MessengerController();
     final web = await pump(tester, controller: controller);
 
-    await controller.identify(const Goya24User(id: '7', name: 'Sara', email: 's@e.com'));
+    await controller
+        .identify(const Goya24User(id: '7', name: 'Sara', email: 's@e.com'));
 
     expect(controller.isAttached, isTrue);
     expect(web.scripts.single, contains('window.postMessage('));
@@ -186,16 +196,19 @@ void main() {
     expect(web.scripts.single, contains('"name":"Sara"'));
   });
 
-  testWidgets('links off goya24 are handed to the app, not followed', (tester) async {
+  testWidgets('links off goya24 are handed to the app, not followed',
+      (tester) async {
     final opened = <Uri>[];
     final web = await pump(tester, onOpenLink: opened.add);
     final onRequest = web.delegate!.onRequest!;
 
     final inside = await onRequest(
-      NavigationRequest(url: 'https://goya24.com/fa/widget?key=x', isMainFrame: true),
+      NavigationRequest(
+          url: 'https://goya24.com/fa/widget?key=x', isMainFrame: true),
     );
     final outside = await onRequest(
-      NavigationRequest(url: 'https://shop.example/track/123', isMainFrame: true),
+      NavigationRequest(
+          url: 'https://shop.example/track/123', isMainFrame: true),
     );
 
     expect(inside, NavigationDecision.navigate);
@@ -206,7 +219,8 @@ void main() {
   testWidgets('new options load a new address', (tester) async {
     final web = await pump(tester);
     await tester.pumpWidget(MaterialApp(
-      home: Goya24Messenger(options: options.copyWith(locale: Goya24Locale.en)),
+      home: Goya24Messenger(
+          options: options.copyWith(locale: Goya24Locale.en)),
     ));
 
     expect(web.loaded.length, 2);

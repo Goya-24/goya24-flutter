@@ -13,7 +13,8 @@ void main() {
       expect(uri.queryParameters['key'], key);
       expect(uri.queryParameters['app'], '1');
       expect(uri.queryParameters['theme'], 'light');
-      expect(uri.queryParameters.containsKey('uid'), isFalse, reason: 'a visitor is nobody');
+      expect(uri.queryParameters.containsKey('uid'), isFalse,
+          reason: 'a visitor is nobody');
     });
 
     test('follows the locale, the theme and a self-hosted origin', () {
@@ -24,7 +25,8 @@ void main() {
         origin: 'https://staging.example.com/',
       ).uri;
 
-      expect(uri.toString(), startsWith('https://staging.example.com/en/widget?'));
+      expect(
+          uri.toString(), startsWith('https://staging.example.com/en/widget?'));
       expect(uri.queryParameters['theme'], 'dark');
     });
 
@@ -43,7 +45,8 @@ void main() {
       final q = uri.queryParameters;
       expect(q['uid'], 'u_1024');
       expect(q['uhash'], 'abc123');
-      expect(q['uname'], 'سارا محمدی', reason: 'Persian survives the encoding round trip');
+      expect(q['uname'], 'سارا محمدی',
+          reason: 'Persian survives the encoding round trip');
       expect(q['uemail'], 'sara@example.com');
       expect(q['uplan'], 'gold');
     });
@@ -67,7 +70,8 @@ void main() {
     });
 
     test('the identify payload carries only what is set', () {
-      expect(const Goya24User(id: '1', name: 'Sara').toIdentifyPayload(), {'name': 'Sara'});
+      expect(const Goya24User(id: '1', name: 'Sara').toIdentifyPayload(),
+          {'name': 'Sara'});
     });
   });
 }

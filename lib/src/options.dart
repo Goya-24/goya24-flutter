@@ -56,14 +56,16 @@ class Goya24Options {
   /// that asks the app to put it away, and the signed-in user in the query
   /// exactly as the web loader passes them.
   Uri get uri {
-    final base = origin.endsWith('/') ? origin.substring(0, origin.length - 1) : origin;
+    final base =
+        origin.endsWith('/') ? origin.substring(0, origin.length - 1) : origin;
     final query = <String, String>{
       'key': workspaceKey,
       'theme': theme.name,
       'app': '1',
       ...?user?.toQueryParameters(),
     };
-    return Uri.parse('$base/${locale.name}/widget').replace(queryParameters: query);
+    return Uri.parse('$base/${locale.name}/widget')
+        .replace(queryParameters: query);
   }
 
   /// A copy with some fields changed.

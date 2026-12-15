@@ -34,7 +34,8 @@ sealed class Goya24Event {
       case 'close':
         return const Goya24CloseRequested();
       case 'error':
-        return Goya24Error(reason: decoded['reason']?.toString() ?? 'unknown');
+        return Goya24Error(
+            reason: decoded['reason']?.toString() ?? 'unknown');
       default:
         return null;
     }

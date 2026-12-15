@@ -12,7 +12,15 @@
 /// ```
 library;
 
-export 'src/events.dart' show Goya24CloseRequested, Goya24Error, Goya24Event, Goya24Ready, Goya24State;
-export 'src/messenger.dart' show Goya24Messenger, Goya24MessengerController;
-export 'src/options.dart' show Goya24Locale, Goya24Options, Goya24Theme;
+export 'src/events.dart'
+    show
+        Goya24CloseRequested,
+        Goya24Error,
+        Goya24Event,
+        Goya24Ready,
+        Goya24State;
+export 'src/messenger.dart'
+    show Goya24Messenger, Goya24MessengerController;
+export 'src/options.dart'
+    show Goya24Locale, Goya24Options, Goya24Theme;
 export 'src/user.dart' show Goya24User;
