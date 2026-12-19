@@ -1,3 +1,8 @@
+## 0.1.1
+
+- The published package no longer includes repository scripts.
+- The example app's Android build uses Android Gradle Plugin 9.1.1 and Gradle 9.5.0, so it builds on current Flutter.
+
 ## 0.1.0
 
 First release.
