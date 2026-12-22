@@ -21,8 +21,10 @@ class Goya24MessengerController {
   /// Tell the messenger who is signed in, after it has opened.
   ///
   /// This is a claim, the way the web loader's `identify()` is one: a
-  /// proven identity has to be in [Goya24Options.user] when the messenger
-  /// opens, because it travels in the boot request.
+  /// proven identity has to be in [Goya24Options.userToken] (recommended)
+  /// or [Goya24Options.user] when the messenger opens, because it travels
+  /// in the boot request. Claims cannot overwrite fields a JWT already
+  /// verified.
   Future<void> identify(Goya24User user) => _post({
         'source': 'dastyar24-host',
         'type': 'identify',
@@ -54,7 +56,7 @@ class Goya24MessengerController {
 ///   options: Goya24Options(
 ///     workspaceKey: 'd24_pk_…',
 ///     locale: Goya24Locale.fa,
-///     user: Goya24User(id: 'u_1024', hash: hashFromYourServer, name: 'Sara'),
+///     userToken: jwtFromYourServer,
 ///   ),
 ///   onUnread: (count) => setState(() => unread = count),
 /// );

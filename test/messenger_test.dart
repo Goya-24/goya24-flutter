@@ -226,4 +226,42 @@ void main() {
     expect(web.loaded.length, 2);
     expect(web.loaded.last.path, '/en/widget');
   });
+
+  testWidgets('a userToken is loaded in the fragment, not the query',
+      (tester) async {
+    const token = 'aaa.bbb.ccc';
+    final jwtOptions = options.copyWith(userToken: token);
+    final web = await pump(tester, options: jwtOptions);
+
+    expect(web.loaded.single, jwtOptions.uri);
+    expect(web.loaded.single.fragment, 'ut=$token');
+    expect(web.loaded.single.queryParameters.containsKey('ut'), isFalse);
+  });
+
+  testWidgets('a new userToken reloads the messenger', (tester) async {
+    final web = await pump(
+      tester,
+      options: options.copyWith(userToken: 'aaa.bbb.ccc'),
+    );
+    await tester.pumpWidget(MaterialApp(
+      home: Goya24Messenger(
+        options: options.copyWith(userToken: 'ddd.eee.fff'),
+      ),
+    ));
+
+    expect(web.loaded.length, 2);
+    expect(web.loaded.last.fragment, 'ut=ddd.eee.fff');
+    expect(web.loaded.last.queryParameters.containsKey('ut'), isFalse);
+  });
+
+  testWidgets('the same userToken does not reload the messenger',
+      (tester) async {
+    final jwtOptions = options.copyWith(userToken: 'aaa.bbb.ccc');
+    final web = await pump(tester, options: jwtOptions);
+    await tester.pumpWidget(MaterialApp(
+      home: Goya24Messenger(options: jwtOptions.copyWith()),
+    ));
+
+    expect(web.loaded.length, 1);
+  });
 }

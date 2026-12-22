@@ -60,6 +60,82 @@ void main() {
       expect(uri.queryParameters['uid'], '7');
       expect(uri.queryParameters.containsKey('uhash'), isFalse);
     });
+
+    test('a JWT is passed only in the fragment, never in the query', () {
+      const token = 'aaa.bbb.ccc';
+      final uri = Goya24Options(
+        workspaceKey: key,
+        userToken: token,
+      ).uri;
+
+      expect(uri.queryParameters.containsKey('ut'), isFalse,
+          reason: 'widget-app.tsx reads ut only from window.location.hash');
+      expect(uri.queryParameters.containsKey('uid'), isFalse);
+      expect(uri.queryParameters.containsKey('uhash'), isFalse);
+      expect(uri.fragment, 'ut=$token');
+      expect(uri.toString(), contains('#ut=$token'));
+      expect(uri.toString().split('#').first.contains('ut='), isFalse);
+    });
+
+    test('the JWT is query-component encoded in the fragment', () {
+      const token = 'aaa.bbb.ccc+/=';
+      final uri = Goya24Options(
+        workspaceKey: key,
+        userToken: token,
+      ).uri;
+
+      expect(uri.fragment, 'ut=${Uri.encodeQueryComponent(token)}');
+      expect(Uri.splitQueryString(uri.fragment)['ut'], token,
+          reason: 'the messenger reads ut with URLSearchParams, which decodes');
+      expect(
+        uri.toString(),
+        contains('#ut=${Uri.encodeQueryComponent(token)}'),
+      );
+      expect(uri.queryParameters.containsKey('ut'), isFalse);
+    });
+
+    test('a JWT is the identity proof; legacy user params are not also sent',
+        () {
+      final uri = Goya24Options(
+        workspaceKey: key,
+        userToken: 'aaa.bbb.ccc',
+        user: const Goya24User(
+          id: 'u_1024',
+          hash: 'abc123',
+          name: 'Sara',
+          email: 'sara@example.com',
+        ),
+      ).uri;
+
+      expect(uri.fragment, 'ut=aaa.bbb.ccc');
+      expect(uri.queryParameters.containsKey('uid'), isFalse);
+      expect(uri.queryParameters.containsKey('uhash'), isFalse);
+      expect(uri.queryParameters.containsKey('uname'), isFalse);
+      expect(uri.queryParameters.containsKey('uemail'), isFalse);
+    });
+
+    test('an empty userToken falls back to the legacy user', () {
+      final uri = Goya24Options(
+        workspaceKey: key,
+        userToken: '',
+        user: const Goya24User(id: 'u_1024', hash: 'abc123'),
+      ).uri;
+
+      expect(uri.fragment, isEmpty);
+      expect(uri.queryParameters['uid'], 'u_1024');
+      expect(uri.queryParameters['uhash'], 'abc123');
+    });
+
+    test('changing userToken changes the address the WebView loads', () {
+      const base =
+          Goya24Options(workspaceKey: key, userToken: 'aaa.bbb.ccc');
+      final next = base.copyWith(userToken: 'ddd.eee.fff');
+
+      expect(base.uri, isNot(next.uri));
+      expect(next.uri.fragment, 'ut=ddd.eee.fff');
+      expect(base, isNot(next));
+      expect(base.copyWith(), base);
+    });
   });
 
   group('Goya24User', () {

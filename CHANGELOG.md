@@ -1,3 +1,9 @@
+## Unreleased
+
+- `Goya24Options.userToken`: prove the signed-in user with a short-lived HS256 JWT minted on your server. The token is passed only in the URL fragment (`#ut=`), never in the query string. When it is set, legacy `uid` / `uhash` parameters are not sent.
+- Legacy `Goya24User` (`id` + `hash`) still works when `userToken` is not set.
+- The WebView reloads when `userToken` changes. `Goya24Options` now implements `==` and `hashCode`.
+
 ## 0.1.1
 
 - The published package no longer includes repository scripts.

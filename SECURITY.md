@@ -14,7 +14,7 @@ The messenger itself, the goya24 API and goya24.com are covered by the same addr
 
 ## What the package does and does not do
 
-- It loads one page from the configured origin (goya24.com unless set otherwise) in a WebView, with the workspace key and the signed-in user's id, name, email and the hash of the id in the query. The identity secret is never in the app — the hash comes from your server.
+- It loads one page from the configured origin (goya24.com unless set otherwise) in a WebView, with the workspace key. The recommended identity proof is a short-lived HS256 JWT (`userToken`) minted on your server and passed only in the URL fragment (`#ut=`), never in the query string. The legacy HMAC `user` (`id` + `hash`) is still accepted in the query when no token is set. The identity secret is never in the app — the JWT or the hash comes from your server.
 - It listens on one JavaScript channel, `Goya24Host`, and acts only on messages of the messenger's own shape; anything else is ignored.
 - It follows navigation only on the messenger's own origin. A link anywhere else is handed to the app through `onOpenLink` and not loaded.
 - It makes no network requests of its own.

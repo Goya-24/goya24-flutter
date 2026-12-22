@@ -3,8 +3,9 @@ import 'package:goya24_flutter/goya24_flutter.dart';
 
 void main() => runApp(const ExampleApp());
 
-/// A shop with one support button. The hash would come from your server,
-/// beside the session — never computed in the app.
+/// A shop with one support button. The JWT would come from your server,
+/// beside the session — never minted in the app, and never with
+/// `identity_secret` shipped in the binary.
 class ExampleApp extends StatefulWidget {
   const ExampleApp({super.key});
 
@@ -18,12 +19,15 @@ class _ExampleAppState extends State<ExampleApp> {
   static const options = Goya24Options(
     workspaceKey: 'd24_pk_YOUR_KEY',
     locale: Goya24Locale.fa,
-    user: Goya24User(
-      id: 'u_1024',
-      hash: '<hmac-sha256 of the id, from your server>',
-      name: 'سارا',
-      email: 'sara@example.com',
-    ),
+    // Fetch a short-lived HS256 JWT from YOUR backend. Recommended.
+    userToken: '<HS256 JWT from your server>',
+    // Legacy HMAC, still accepted when userToken is not set:
+    // user: Goya24User(
+    //   id: 'u_1024',
+    //   hash: '<hmac-sha256 of the id, from your server>',
+    //   name: 'سارا',
+    //   email: 'sara@example.com',
+    // ),
   );
 
   @override

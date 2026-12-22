@@ -1,5 +1,5 @@
 name: goya24_flutter
-description: The goya24 AI support messenger for Flutter — full screen, Persian and English, with the signed-in user introduced with proof.
+description: The goya24 AI support messenger for Flutter — full screen, Persian and English, with the signed-in user introduced with a server-minted JWT or legacy HMAC proof.
 version: 0.1.1
 homepage: https://goya24.com
 repository: https://github.com/Goya-24/goya24-flutter

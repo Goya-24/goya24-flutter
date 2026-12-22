@@ -26,7 +26,7 @@ Bump `version` in `pubspec.yaml`, add the entry to `CHANGELOG.md`, and tag `vX.Y
 
 - **The package carries no UI of the messenger.** It loads one page; the messenger is served by goya24. A change to how the messenger looks belongs in goya24, not here.
 - **The bridge's names do not change.** The page posts `{source: "dastyar24", …}` and listens for `{source: "dastyar24-host", …}`; those predate the goya24 brand and are a contract with every site and app that embeds the messenger. The channel is `Goya24Host`.
-- **The secret never enters the app.** `Goya24User.hash` is computed on the customer's server. A helper that computed it in Dart would be a helper for shipping the secret in an app bundle.
+- **The secret never enters the app.** `Goya24Options.userToken` (HS256 JWT, recommended) and `Goya24User.hash` (legacy HMAC) are minted on the customer's server. A helper that signed either of them in Dart would be a helper for shipping `identity_secret` in an app bundle.
 - **The WebView is the messenger, not a browser.** Navigation off goya24's origin is handed to the app, never followed.
 
 ## Reporting a bug

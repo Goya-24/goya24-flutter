@@ -1,10 +1,13 @@
 /// Who is signed in to the app, as the messenger is told.
 ///
-/// With [id] and [hash] the identity is *proven*: your server signs the id
-/// with the workspace's identity secret (`hmac_sha256(secret, id)`, hex),
-/// and goya24 checks the signature before trusting a word. Without them the
-/// details are still sent, as a claim — useful, and the inbox marks it as
-/// one.
+/// This is the legacy HMAC identity: with [id] and [hash] the identity is
+/// *proven* for the user id only (`hmac_sha256(secret, id)`, hex). Name,
+/// email and plan sent alongside are unverified claims. Prefer
+/// [Goya24Options.userToken] — an HS256 JWT minted on your backend —
+/// which proves the id and every profile field inside the token.
+///
+/// Without [hash] the details are still sent, as a claim — useful, and the
+/// inbox marks it as one.
 ///
 /// Never compute the hash in the app. The secret must not ship inside an
 /// app bundle; the hash comes from your backend, usually with the session.
@@ -37,8 +40,8 @@ class Goya24User {
   /// Whether goya24 will treat this identity as proven.
   bool get isProven => hash != null && hash!.isNotEmpty;
 
-  /// The query parameters the messenger reads — the same ones the web
-  /// loader puts in the frame's address.
+  /// The query parameters the messenger reads for the legacy HMAC flow.
+  /// Used only when [Goya24Options.userToken] is not set.
   Map<String, String> toQueryParameters() {
     final out = <String, String>{'uid': id};
     if (isProven) out['uhash'] = hash!;

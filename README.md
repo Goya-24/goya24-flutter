@@ -51,6 +51,27 @@ Goya24Messenger(
 
 ## Who is signed in
 
+The recommended proof is a short-lived **HS256 JWT** (`userToken`) minted on **your backend**. goya24 verifies the signature and treats every field inside a valid token as a verified fact.
+
+```dart
+Goya24Options(
+  workspaceKey: 'd24_pk_…',
+  userToken: session.goya24UserToken, // HS256 JWT from YOUR server
+)
+```
+
+Your server signs the JWT with the workspace identity secret from _Settings → Install_ (`identity_secret`). Typical claims: `sub` (your user id), `exp` (required; one hour is a good default, 24 hours is the maximum), and optional `name`, `email`, `phone`, `plan`, and a flat `attributes` object.
+
+The package puts the token **only** in the URL fragment (`#ut=…`). The messenger reads `ut` from `window.location.hash` and ignores a query parameter of that name. Fragments are not sent to HTTP servers and are not written to access logs.
+
+**Mint the JWT on your backend. Never ship `identity_secret` in the Flutter app binary.** An app bundle is public: anyone can extract strings from it. The app should call your own authenticated API, receive a fresh `userToken`, and pass that token into `Goya24Options`. Do not put the secret in Dart, `--dart-define`, assets, or source control.
+
+When `userToken` is set, it is the identity proof and legacy `user` query parameters are not sent.
+
+### Legacy HMAC (`Goya24User`)
+
+Existing integrations can keep signing in with `id` and `hash`:
+
 ```dart
 Goya24Options(
   workspaceKey: 'd24_pk_…',
@@ -64,11 +85,9 @@ Goya24Options(
 )
 ```
 
-With `id` and `hash` the identity is **proven**: your server signs the id with the identity secret from _Settings → Install_, and goya24 checks the signature before trusting anything — so the agent greets the customer by name and, with the store connected, looks up their orders. Without `hash` the details are sent as a claim, and the inbox marks it as one.
+With `id` and `hash` the user id is **proven**. Name, email and plan sent alongside are unverified claims. Without `hash` the details are sent as a claim, and the inbox marks it as one. Compute the hash on your backend — the same rule as the JWT: the identity secret never belongs in the app.
 
-**Never put the identity secret in the app.** An app bundle is public. Compute the hash on your backend and hand it to the app with the session, like any other credential.
-
-A proven identity has to be there when the messenger opens, because it travels in the boot request. Someone who signs in while it is open can be announced with a `Goya24MessengerController` — that is a claim:
+A proven identity has to be there when the messenger opens, because it travels in the boot request. Someone who signs in while it is open can be announced with a `Goya24MessengerController` — that is a claim, and it cannot overwrite fields a JWT already verified. To switch to a newly signed-in user, rebuild the messenger with a new `userToken` (the WebView reloads when the token changes):
 
 ```dart
 final controller = Goya24MessengerController();
@@ -95,7 +114,8 @@ await controller.identify(Goya24User(id: 'u_1024', name: 'Sara', email: 'sara@ex
 | `workspaceKey` | — | Required. `d24_pk_…`, public, safe to ship. |
 | `locale` | `Goya24Locale.fa` | Persian or English. |
 | `theme` | `Goya24Theme.light` | Light or dark. |
-| `user` | none | See above. |
+| `userToken` | none | Recommended. Short-lived HS256 JWT from your server. |
+| `user` | none | Legacy HMAC identity. Used when `userToken` is not set. |
 | `origin` | `https://goya24.com` | Only for a self-hosted goya24. |
 
 ## Development

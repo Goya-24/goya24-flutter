@@ -2,7 +2,9 @@
 ///
 /// One widget puts the messenger a website shows into your app — full
 /// screen, in Persian or English — and introduces the signed-in user with
-/// proof. Everything about what it says lives in your goya24 workspace.
+/// proof: a short-lived HS256 JWT from your backend ([Goya24Options.userToken]),
+/// or the legacy HMAC [Goya24User]. Everything about what it says lives
+/// in your goya24 workspace.
 ///
 /// ```dart
 /// Goya24Messenger.open(
